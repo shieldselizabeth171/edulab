@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>四棱锥 P-ABCD 线面角交互模型与解析</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted-foreground: #64748b;
+      --primary: #111827;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --foreground: #f8fafc;
+        --card: #111827;
+        --border: #1e293b;
+        --muted-foreground: #94a3b8;
+        --primary: #e2e8f0;
+        --primary-foreground: #0f172a;
+        --secondary: #1e293b;
+        --secondary-foreground: #f1f5f9;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; border: 0 solid var(--border); }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+    h1, h2, h3 { font-size: inherit; font-weight: inherit; }
+    ol, ul { list-style: none; }
+    button, input, select {
+      font-family: inherit;
+      font-size: 100%;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      margin: 0;
+    }
+    button, [type="button"] {
+      -webkit-appearance: button;
+      background-color: transparent;
+      background-image: none;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Layout & Display */
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .items-center { align-items: center; }
+    .items-baseline { align-items: baseline; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-stretch { justify-items: stretch; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+
+    /* Sizing & Spacing */
+    .max-w-7xl { max-width: 80rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .w-4 { width: 1rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .h-4 { height: 1rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-10 { height: 2.5rem; }
+    .min-h-\[28px\] { min-height: 28px; }
+    .min-h-screen { min-height: 100vh; }
+    .aspect-\[620\/500\] { aspect-ratio: 620 / 500; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-4 { padding-bottom: 1rem; }
+
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+    /* Typography */
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .font-normal { font-weight: 400; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .leading-relaxed { line-height: 1.625; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+    /* Colors, Borders, Radii & Effects */
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .bg-white { background-color: #ffffff; }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+    .ring-1 { --ring-color: var(--primary); box-shadow: 0 0 0 1px var(--ring-color); }
+    .ring-\[var\(--primary\)\] { --ring-color: var(--primary); }
+
+    .overflow-hidden { overflow: hidden; }
+    .select-none { -webkit-user-select: none; user-select: none; }
+    .touch-none { touch-action: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .cursor-grabbing { cursor: grabbing; }
+    .transition {
+      transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms;
+    }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .hover\:opacity-95:hover { opacity: 0.95; }
+    .active\:scale-\[0\.98\]:active { transform: scale(0.98); }
+    .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:ring-2:focus { --ring-color: var(--primary); box-shadow: 0 0 0 2px var(--ring-color); }
+    .focus\:ring-\[var\(--primary\)\]:focus { --ring-color: var(--primary); }
+
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .sm\:col-span-3 { grid-column: span 3 / span 3; }
+      .sm\:col-span-4 { grid-column: span 4 / span 4; }
+      .sm\:col-span-5 { grid-column: span 5 / span 5; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-3 { grid-column: span 3 / span 3; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+    }
+
+    .math-wrap {
+      font-family: "Times New Roman", Georgia, "Songti SC", serif;
+      font-size: 1.06em;
+      letter-spacing: 0.01em;
+    }
+    .math-display {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em 0.65em;
+      margin: 0.65rem 0;
+      padding: 0.5rem 0.25rem;
+      overflow-x: auto;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.8;
+    }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.14em;
+      line-height: 1.15;
+      font-size: 0.92em;
+    }
+    .math-frac > .num {
+      padding: 0 0.28em 0.1em;
+      border-bottom: 1.25px solid currentColor;
+      text-align: center;
+    }
+    .math-frac > .den {
+      padding: 0.1em 0.28em 0;
+      text-align: center;
+    }
+    .math-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: baseline;
+    }
+    .math-sqrt > .rad-sign {
+      font-style: normal;
+      line-height: 1.1;
+      margin-right: 1px;
+    }
+    .math-sqrt > .rad-body {
+      border-top: 1.25px solid currentColor;
+      padding: 0 0.12em;
+      line-height: 1.15;
+    }
+    .math-vec {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.28em;
+      line-height: 1.1;
+    }
+    .math-vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.34em;
+      left: 50%;
+      transform: translateX(-50%) scaleX(1.15);
+      font-size: 0.72em;
+      font-style: normal;
+      line-height: 1;
+    }
+    .svg-checker {
+      background-color: #fafafa;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    #svg-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-7xl mx-auto px-3 py-3 sm:px-5 sm:py-5 space-y-4">
+    <!-- 顶部标题栏 -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-1">
+      <div class="space-y-0.5">
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
+          四棱锥 <i>P</i>−<i>ABCD</i> 线面角交互模型
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          已由 edulab SymPy 内核精确建系验算 · 支持试卷黑白图 / 解题分步高亮图切换与 PNG/SVG 导出
+        </p>
+      </div>
+      <div id="toast-box" class="min-h-[28px] flex items-center" aria-live="polite"></div>
+    </header>
+
+    <!-- 主双栏工作区 -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- 左栏：交互模型画布 -->
+      <section
+        aria-label="立体几何模型画布"
+        class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-5 shadow-sm space-y-3"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- 图示模式切换 -->
+          <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--border)]" role="group" aria-label="视图模式">
+            <button id="mode-exam-btn" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition">
+              试卷黑白图
+            </button>
+            <button id="mode-teach-btn" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition">
+              解题辅助图（分步高亮）
+            </button>
+          </div>
+          <span
+            id="angle-badge"
+            class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold tabular-nums whitespace-nowrap"
+          >
+            方位 105° · 俯仰 24°
+          </span>
+        </div>
+
+        <p id="mode-hint" class="text-xs text-[var(--muted-foreground)]">
+          手指或鼠标按住图面可直接旋转，背面与内部棱线自动切换虚线
+        </p>
+
+        <!-- SVG 渲染舞台（白色纸面保持黑白试卷对比度） -->
+        <div
+          id="svg-stage"
+          role="img"
+          aria-label="四棱锥 P-ABCD 立体图"
+          class="w-full aspect-[620/500] rounded-xl border border-[var(--border)] bg-white overflow-hidden touch-none select-none cursor-grab flex items-center justify-center"
+        ></div>
+
+        <!-- 视角滑块 -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
+          <label class="sm:col-span-5 flex flex-col gap-1 text-xs text-[var(--muted-foreground)]">
+            <span class="flex justify-between">
+              <span>水平方位角</span>
+              <strong id="az-val" class="tabular-nums text-[var(--foreground)]">105°</strong>
+            </span>
+            <input id="az-slider" type="range" min="0" max="359" step="1" value="105" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </label>
+
+          <label class="sm:col-span-4 flex flex-col gap-1 text-xs text-[var(--muted-foreground)]">
+            <span class="flex justify-between">
+              <span>俯仰视角</span>
+              <strong id="el-val" class="tabular-nums text-[var(--foreground)]">24°</strong>
+            </span>
+            <input id="el-slider" type="range" min="6" max="58" step="1" value="24" class="w-full accent-[var(--primary)] cursor-pointer" />
+          </label>
+
+          <div class="sm:col-span-3">
+            <button
+              id="best-view-btn"
+              type="button"
+              class="w-full h-9 px-3 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 transition cursor-pointer whitespace-nowrap"
+            >
+              推荐视角
+            </button>
+          </div>
+        </div>
+
+        <!-- 样式调节 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">线宽</span>
+            <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--border)]" role="group" aria-label="线条粗细">
+              <button type="button" data-weight="thin" class="weight-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition">细</button>
+              <button type="button" data-weight="standard" class="weight-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition">标准</button>
+              <button type="button" data-weight="bold" class="weight-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition">粗</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--foreground)]">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="bg-toggle" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
+              <span>透明底</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="diag-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+              <span>底面对角线 AC</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="ra-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+              <span>直角符号</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 导出按钮 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="download-png-btn"
+            type="button"
+            class="h-10 px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+          >
+            下载高清 PNG（3×）
+          </button>
+          <button
+            id="download-svg-btn"
+            type="button"
+            class="h-10 px-4 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
+          >
+            下载矢量 SVG
+          </button>
+        </div>
+      </section>
+
+      <!-- 右栏：原题、答案与分步解析 -->
+      <section
+        aria-label="原题与建系法解析"
+        class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-5 shadow-sm space-y-4"
+      >
+        <div class="space-y-3 pb-4 border-b border-[var(--border)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] text-xs font-semibold border border-[var(--border)]">自定义题干建模</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-[var(--background)] text-[var(--muted-foreground)] text-xs font-semibold border border-[var(--border)]">直角梯形底四棱锥 · 线面角</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="copy-plain-btn" type="button" class="h-8 px-2.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+                复制纯文本
+              </button>
+              <button id="copy-latex-btn" type="button" class="h-8 px-2.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+                复制 LaTeX
+              </button>
+            </div>
+          </div>
+
+          <p class="text-base leading-relaxed text-[var(--foreground)] math-wrap">
+            如图，在四棱锥 <i>P</i>−<i>ABCD</i> 中，△<i>ADC</i> 与 △<i>BAC</i> 均为等腰直角三角形，∠<i>ADC</i> = 90°，∠<i>BAC</i> = 90°，<i>E</i> 为 <i>BC</i> 的中点．若 <i>PA</i> ⊥ 平面 <i>ABCD</i>，<i>PA</i> = <i>AC</i>，求直线 <i>AB</i> 与平面 <i>PCD</i> 所成角的正弦值．
+          </p>
+        </div>
+
+        <!-- 答案卡片与步骤控制 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="toggle-solution-btn"
+            type="button"
+            aria-expanded="true"
+            class="h-9 px-3.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer"
+          >
+            隐藏答案与解析
+          </button>
+          <button
+            id="copy-md-btn"
+            type="button"
+            class="h-9 px-3.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer"
+          >
+            复制完整解析 (Markdown)
+          </button>
+        </div>
+
+        <div id="solution-region" class="space-y-3">
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">SymPy 精确计算答案</div>
+              <div class="text-sm font-semibold text-[var(--foreground)]">直线 AB 与平面 PCD 所成角的正弦值</div>
+            </div>
+            <div class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-lg font-bold math-wrap">
+              <span class="math-frac"><span class="num"><span class="math-sqrt"><span class="rad-sign">√</span><span class="rad-body">3</span></span></span><span class="den">3</span></span>
+            </div>
+          </div>
+
+          <!-- 分步解析列表（在解题辅助图模式下可点击切换步骤高亮） -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">点击任一步骤可联动高亮对应元素与视角</span>
+            <div class="flex items-center gap-1.5">
+              <button id="prev-step-btn" type="button" class="h-8 px-2.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">上一步</button>
+              <button id="next-step-btn" type="button" class="h-8 px-2.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">下一步</button>
+            </div>
+          </div>
+
+          <ol id="steps-list" class="space-y-2.5"></ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. 由 SymPy 验证的确定性几何模型数据（设 AC = 2，任意 a > 0 等比缩放结果一致）
+    // =========================================================================
+    const MODEL = {
+      points: {
+        A: [0, 0, 0],
+        B: [2, 0, 0],
+        C: [0, 2, 0],
+        D: [-1, 1, 0],
+        P: [0, 0, 2],
+        E: [1, 1, 0],
+      },
+      faces: [
+        ["A", "B", "C", "D"],
+        ["P", "A", "B"],
+        ["P", "B", "C"],
+        ["P", "C", "D"],
+        ["P", "D", "A"],
+      ],
+      dots: ["E"],
+      right_angles: [
+        { v: "A", a: "B", b: "C" },
+        { v: "D", a: "A", b: "C" },
+        { v: "A", a: "P", b: "B" },
+        { v: "A", a: "P", b: "C" },
+      ],
+      default_camera: { az: 112, el: 24 },
+    };
+
+    const STEPS = [
+      {
+        title: "几何构型分析与建立空间直角坐标系",
+        camera: { az: 112, el: 24 },
+        highlight: ["axes", "diagAC"],
+        html: `
+          <p>由题意，△<i>BAC</i> 与 △<i>ADC</i> 均为等腰直角三角形，且 ∠<i>BAC</i> = ∠<i>ADC</i> = 90°，又四棱锥底面顶点按 <i>A</i>−<i>B</i>−<i>C</i>−<i>D</i> 顺次排列，故 <i>B</i>、<i>D</i> 位于对角线 <i>AC</i> 两侧（且 <i>AD</i> ∥ <i>BC</i>，<i>ADCE</i> 为正方形，底面 <i>ABCD</i> 为直角梯形）。</p>
+          <p>因 <i>PA</i> ⊥ 平面 <i>ABCD</i>，以 <i>A</i> 为原点，<i>AB</i>、<i>AC</i>、<i>AP</i> 所在直线分别为 <i>x</i> 轴、<i>y</i> 轴、<i>z</i> 轴建立空间直角坐标系。线面角与比例尺无关，不妨设 <i>PA</i> = <i>AC</i> = <i>AB</i> = 2（若设参数 <i>a</i>，后续比值中 <i>a</i> 自动消去），则各点坐标为：</p>
+          <div class="math-display">
+            <i>A</i>(0, 0, 0), &nbsp; <i>B</i>(2, 0, 0), &nbsp; <i>C</i>(0, 2, 0), &nbsp; <i>D</i>(−1, 1, 0)
+          </div>
+          <div class="math-display">
+            <i>P</i>(0, 0, 2), &nbsp; <i>E</i>(1, 1, 0)
+          </div>
+        `,
+      },
+      {
+        title: "求直线 AB 的方向向量",
+        camera: { az: 120, el: 22 },
+        highlight: ["lineAB"],
+        html: `
+          <p>直线 <i>AB</i> 的方向向量为：</p>
+          <div class="math-display">
+            <span class="math-vec"><i>AB</i></span> = <i>B</i> − <i>A</i> = (2, 0, 0), &nbsp; |<span class="math-vec"><i>AB</i></span>| = 2
+          </div>
+        `,
+      },
+      {
+        title: "求平面 PCD 的法向量",
+        camera: { az: 158, el: 25 },
+        highlight: ["planePCD", "normalN", "lineAB"],
+        html: `
+          <p>在平面 <i>PCD</i> 内取两条相交直线方向向量：</p>
+          <div class="math-display">
+            <span class="math-vec"><i>PC</i></span> = (0, 2, −2), &nbsp; <span class="math-vec"><i>PD</i></span> = (−1, 1, −2)
+          </div>
+          <p>设平面 <i>PCD</i> 的法向量为 <i>n</i>⃗ = (<i>x</i>, <i>y</i>, <i>z</i>)，则：</p>
+          <div class="math-display">
+            2<i>y</i> − 2<i>z</i> = 0, &nbsp; −<i>x</i> + <i>y</i> − 2<i>z</i> = 0
+          </div>
+          <p>令 <i>z</i> = 1，解得 <i>y</i> = 1，<i>x</i> = −1，故可取平面 <i>PCD</i> 的一个法向量为：</p>
+          <div class="math-display">
+            <i>n</i>⃗ = (−1, 1, 1), &nbsp; |<i>n</i>⃗| = <span class="math-sqrt"><span class="rad-sign">√</span><span class="rad-body">3</span></span>
+          </div>
+        `,
+      },
+      {
+        title: "代入线面角公式求解（含几何法互验）",
+        camera: { az: 132, el: 24 },
+        highlight: ["lineAB", "planePCD", "normalN"],
+        html: `
+          <p>设直线 <i>AB</i> 与平面 <i>PCD</i> 所成角为 <i>θ</i>，由线面角公式：</p>
+          <div class="math-display">
+            sin <i>θ</i> = <span class="math-frac"><span class="num">|<span class="math-vec"><i>AB</i></span> · <i>n</i>⃗|</span><span class="den">|<span class="math-vec"><i>AB</i></span>| · |<i>n</i>⃗|</span></span> = <span class="math-frac"><span class="num">|2 × (−1) + 0 + 0|</span><span class="den">2 × <span class="math-sqrt"><span class="rad-sign">√</span><span class="rad-body">3</span></span></span></span> = <span class="math-frac"><span class="num">2</span><span class="den">2<span class="math-sqrt"><span class="rad-sign">√</span><span class="rad-body">3</span></span></span></span> = <span class="math-frac"><span class="num"><span class="math-sqrt"><span class="rad-sign">√</span><span class="rad-body">3</span></span></span><span class="den">3</span></span>
+          </div>
+          <p>故直线 <i>AB</i> 与平面 <i>PCD</i> 所成角的正弦值为 <span class="math-frac"><span class="num"><span class="math-sqrt"><span class="rad-sign">√</span><span class="rad-body">3</span></span></span><span class="den">3</span></span>。</p>
+          <p class="text-xs text-[var(--muted-foreground)] pt-1">提示：题设中点 <i>E</i> 满足 <i>ADCE</i> 为正方形，即 <i>AE</i> ∥ <i>CD</i> 且 <i>CD</i> ⊥ <i>PAD</i>，亦可利用传统几何法求点面距差互相验算。</p>
+        `,
+      },
+    ];
+
+    const TEXT_EXPORTS = {
+      plain: "如图，在四棱锥 P-ABCD 中，△ADC 与 △BAC 均为等腰直角三角形，∠ADC = 90°，∠BAC = 90°，E 为 BC 的中点．若 PA ⊥ 平面 ABCD，PA = AC，求直线 AB 与平面 PCD 所成角的正弦值．",
+      latex: "如图，在四棱锥 $P-ABCD$ 中，$\\triangle ADC$ 与 $\\triangle BAC$ 均为等腰直角三角形，$\\angle ADC = 90^\\circ$，$\\angle BAC = 90^\\circ$，$E$ 为 $BC$ 的中点．若 $PA \\perp$ 平面 $ABCD$，$PA = AC$，求直线 $AB$ 与平面 $PCD$ 所成角的正弦值．",
+      markdown: [
+        "### 题目",
+        "如图，在四棱锥 $P-ABCD$ 中，$\\triangle ADC$ 与 $\\triangle BAC$ 均为等腰直角三角形，$\\angle ADC = 90^\\circ$，$\\angle BAC = 90^\\circ$，$E$ 为 $BC$ 的中点．若 $PA \\perp$ 平面 $ABCD$，$PA = AC$，求直线 $AB$ 与平面 $PCD$ 所成角的正弦值．",
+        "",
+        "**答案**：$\\frac{\\sqrt{3}}{3}$",
+        "",
+        "### 解析（建系向量法）",
+        "1. **建立空间直角坐标系**：以 $A$ 为原点，$AB$、$AC$、$AP$ 分别为 $x, y, z$ 轴，设 $PA = AC = AB = 2$，则 $A(0,0,0), B(2,0,0), C(0,2,0), D(-1,1,0), P(0,0,2), E(1,1,0)$。",
+        "2. **直线方向向量**：$\\overrightarrow{AB} = (2, 0, 0)$，$|\\overrightarrow{AB}| = 2$。",
+        "3. **平面 $PCD$ 法向量**：$\\overrightarrow{PC} = (0, 2, -2)$，$\\overrightarrow{PD} = (-1, 1, -2)$，解得法向量 $\\vec{n} = (-1, 1, 1)$，$|\\vec{n}| = \\sqrt{3}$。",
+        "4. **代入公式**：$\\sin\\theta = \\frac{|\\overrightarrow{AB} \\cdot \\vec{n}|}{|\\overrightarrow{AB}|\\,|\\vec{n}|} = \\frac{2}{2\\sqrt{3}} = \\frac{\\sqrt{3}}{3}$。",
+      ].join("\n"),
+    };
+
+    // =========================================================================
+    // 2. 3D->2D 正交投影与自动虚实线 SVG 引擎（兼容试卷黑白模式 & 解题分步高亮模式）
+    // =========================================================================
+    const RAD = Math.PI / 180;
+    const EPS = 1e-4;
+    const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const scale3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+    const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const len3 = (a) => Math.hypot(a[0], a[1], a[2]);
+    const norm3 = (a) => { const l = len3(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+    const mean3 = (arr) => {
+      let x = 0, y = 0, z = 0;
+      for (const p of arr) { x += p[0]; y += p[1]; z += p[2]; }
+      return [x / arr.length, y / arr.length, z / arr.length];
+    };
+    function segDist2(p, a, b) {
+      const vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy;
+      if (l2 < 1e-9) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2));
+      return Math.hypot(p[0] - (a[0] + t * vx), p[1] - (a[1] + t * vy));
+    }
+    function camBasis(az, el) {
+      const a = az * RAD, e = el * RAD;
+      return {
+        r: [Math.sin(a), -Math.cos(a), 0],
+        up: [Math.sin(e) * Math.cos(a), Math.sin(e) * Math.sin(a), Math.cos(e)],
+        view: [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), -Math.sin(e)],
+      };
+    }
+
+    const hullPts = ["A", "B", "C", "D", "P"].map((k) => MODEL.points[k]);
+    const CENTROID = mean3(hullPts);
+    const FACES = MODEL.faces.map((names) => {
+      const q = names.map((n) => MODEL.points[n]);
+      let n = cross3(sub3(q[1], q[0]), sub3(q[2], q[0]));
+      if (dot3(n, sub3(mean3(q), CENTROID)) < 0) n = scale3(n, -1);
+      return { names, n: norm3(n), o: q[0] };
+    });
+    const SKELETON_EDGES = [];
+    {
+      const seen = new Set();
+      for (const f of FACES) {
+        for (let i = 0; i < f.names.length; i++) {
+          const a = f.names[i], b = f.names[(i + 1) % f.names.length];
+          const k = a < b ? `${a}|${b}` : `${b}|${a}`;
+          if (!seen.has(k)) { seen.add(k); SKELETON_EDGES.push([a, b]); }
+        }
+      }
+    }
+    const DIAMETER = (() => {
+      const vals = Object.values(MODEL.points);
+      let m = 0;
+      for (let i = 0; i < vals.length; i++) for (let j = i + 1; j < vals.length; j++) m = Math.max(m, len3(sub3(vals[i], vals[j])));
+      return m || 1;
+    })();
+
+    function isHidden(pa, pb, view) {
+      const onPlane = (f, p) => Math.abs(dot3(f.n, sub3(p, f.o))) < EPS;
+      const inside = (p) => FACES.every((f) => dot3(f.n, sub3(p, f.o)) <= EPS);
+      if (!inside(pa) || !inside(pb)) return false;
+      return !FACES.some((f) => onPlane(f, pa) && onPlane(f, pb) && dot3(f.n, view) < -EPS);
+    }
+
+    function placeLabel(q, outDir, segs, placed, fontSize) {
+      let bestScore = -1e9, bestOffset = [fontSize * 0.95, 0];
+      for (const r of [fontSize * 0.95, fontSize * 1.32, fontSize * 1.7]) {
+        for (let i = 0; i < 24; i++) {
+          const ang = (i * Math.PI) / 12;
+          const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r, c = [q[0] + dx, q[1] + dy];
+          let clearance = fontSize * 1.35;
+          for (const [a, b] of segs) clearance = Math.min(clearance, segDist2(c, a, b));
+          for (const bx of placed) clearance = Math.min(clearance, Math.hypot((c[0] - bx[0]) * 0.72, c[1] - bx[1]) * 0.75);
+          const sc = clearance + 3.2 * ((dx / r) * outDir[0] + (dy / r) * outDir[1]) - (r - fontSize * 0.95) * 0.34;
+          if (sc > bestScore) { bestScore = sc; bestOffset = [dx, dy]; }
+        }
+      }
+      return bestOffset;
+    }
+
+    function arrowHead(a, b, color, size = 10) {
+      let dx = b[0] - a[0], dy = b[1] - a[1];
+      const L = Math.hypot(dx, dy) || 1;
+      dx /= L; dy /= L;
+      const p1 = [b[0] - dx * size - dy * size * 0.42, b[1] - dy * size + dx * size * 0.42];
+      const p2 = [b[0] - dx * size + dy * size * 0.42, b[1] - dy * size - dx * size * 0.42];
+      return `<polygon points="${b[0].toFixed(1)},${b[1].toFixed(1)} ${p1[0].toFixed(1)},${p1[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}" fill="${color}"/>`;
+    }
+
+    const STROKE_MAP = {
+      thin: { solid: 1.55, dashed: 1.2 },
+      standard: { solid: 2.1, dashed: 1.6 },
+      bold: { solid: 2.75, dashed: 2.05 },
+    };
+
+    function renderSvg(state) {
+      const width = 620, height = 500, pad = 68, ink = "#111827";
+      const basis = camBasis(state.camera.az, state.camera.el);
+      const isTeach = state.mode === "teach";
+      const hi = new Set(isTeach ? STEPS[state.stepIndex].highlight : []);
+
+      // 包围盒计算（教学模式含坐标轴延长点以便不裁切）
+      const fitPts = Object.values(MODEL.points).slice();
+      if (isTeach && hi.has("axes")) {
+        fitPts.push([2.7, 0, 0], [0, 2.7, 0], [0, 0, 2.7]);
+      }
+      if (isTeach && hi.has("normalN")) {
+        fitPts.push([-1.3, 2.1, 1.75]);
+      }
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const p of fitPts) {
+        const q = sub3(p, CENTROID), x = dot3(q, basis.r), y = -dot3(q, basis.up);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      const s = Math.min((width - 2 * pad) / (x1 - x0 || 1), (height - 2 * pad) / (y1 - y0 || 1)) * 0.94;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      const proj = (p) => {
+        const q = sub3(p, CENTROID);
+        return [(dot3(q, basis.r) - cx) * s + width / 2, (-dot3(q, basis.up) - cy) * s + height / 2];
+      };
+
+      const scr = {};
+      for (const [k, v] of Object.entries(MODEL.points)) scr[k] = proj(v);
+
+      const w = STROKE_MAP[state.weight] || STROKE_MAP.standard;
+      const underlays = [], hiddenLines = [], solidLines = [], overlays = [], segsForLabels = [];
+
+      // 解题辅助图：高亮平面 PCD
+      if (isTeach && hi.has("planePCD")) {
+        const ptsPoly = ["P", "C", "D"].map((k) => scr[k].map((v) => v.toFixed(1)).join(",")).join(" ");
+        underlays.push(`<polygon points="${ptsPoly}" fill="#0284c7" fill-opacity="0.16" stroke="#0284c7" stroke-width="1.4" stroke-opacity="0.5"/>`);
+      }
+
+      // 骨架棱 + 可选对角线 AC
+      const emitEdge = (a, b, customColor = null, customW = null) => {
+        const pa3 = MODEL.points[a], pb3 = MODEL.points[b], pa = scr[a], pb = scr[b];
+        segsForLabels.push([pa, pb]);
+        const hid = isHidden(pa3, pb3, basis.view);
+        const col = customColor || ink;
+        const sw = customW || (hid ? w.dashed : w.solid);
+        const xml = `<line x1="${pa[0].toFixed(1)}" y1="${pa[1].toFixed(1)}" x2="${pb[0].toFixed(1)}" y2="${pb[1].toFixed(1)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"${hid ? ' stroke-dasharray="6 4"' : ""}/>`;
+        (hid ? hiddenLines : solidLines).push(xml);
+      };
+
+      SKELETON_EDGES.forEach(([a, b]) => emitEdge(a, b));
+      if (state.showDiagAC || (isTeach && hi.has("diagAC"))) {
+        emitEdge("A", "C", isTeach && hi.has("diagAC") ? "#475569" : null, w.dashed);
+      }
+
+      // 解题辅助图：坐标系 A-xyz
+      if (isTeach && hi.has("axes")) {
+        const axisCol = "#0369a1";
+        const orig = scr.A;
+        [["x", [2.65, 0, 0]], ["y", [0, 2.65, 0]], ["z", [0, 0, 2.65]]].forEach(([lbl, vec]) => {
+          const end = proj(vec);
+          segsForLabels.push([orig, end]);
+          overlays.push(`<line x1="${orig[0].toFixed(1)}" y1="${orig[1].toFixed(1)}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}" stroke="${axisCol}" stroke-width="1.8" stroke-linecap="round"/>`);
+          overlays.push(arrowHead(orig, end, axisCol, 9));
+          let dx = end[0] - orig[0], dy = end[1] - orig[1];
+          const L = Math.hypot(dx, dy) || 1;
+          overlays.push(`<text x="${(end[0] + (dx / L) * 14).toFixed(1)}" y="${(end[1] + (dy / L) * 14).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', Georgia, serif" font-style="italic" font-size="18" fill="${axisCol}">${lbl}</text>`);
+        });
+      }
+
+      // 解题辅助图：高亮目标线 AB
+      if (isTeach && hi.has("lineAB")) {
+        const pa = scr.A, pb = scr.B;
+        overlays.push(`<line x1="${pa[0].toFixed(1)}" y1="${pa[1].toFixed(1)}" x2="${pb[0].toFixed(1)}" y2="${pb[1].toFixed(1)}" stroke="#db2777" stroke-width="3.8" stroke-linecap="round"/>`);
+      }
+
+      // 解题辅助图：法向量 n = (-1, 1, 1)（从 △PCD 重心 (-1/3, 1, 2/3) 出发便于观察）
+      if (isTeach && hi.has("normalN")) {
+        const nCol = "#dc2626";
+        const mCD = [-1 / 3, 1, 2 / 3];
+        const mEnd = [mCD[0] - 0.85, mCD[1] + 0.85, mCD[2] + 0.85];
+        const p1 = proj(mCD), p2 = proj(mEnd);
+        segsForLabels.push([p1, p2]);
+        overlays.push(`<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${nCol}" stroke-width="2.6" stroke-linecap="round"/>`);
+        overlays.push(arrowHead(p1, p2, nCol, 10));
+        overlays.push(`<text x="${(p2[0] + 12).toFixed(1)}" y="${(p2[1] - 10).toFixed(1)}" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-style="italic" font-size="18" font-weight="bold" fill="${nCol}">n</text>`);
+      }
+
+      // 可选直角符号
+      const raXml = [];
+      if (state.showRightAngles) {
+        const raSize = DIAMETER * 0.08;
+        for (const ra of MODEL.right_angles) {
+          const pv = MODEL.points[ra.v], pa = MODEL.points[ra.a], pb = MODEL.points[ra.b];
+          const u1 = norm3(sub3(pa, pv)), u2 = norm3(sub3(pb, pv));
+          const q1 = proj(add3(pv, scale3(u1, raSize)));
+          const q2 = proj(add3(pv, add3(scale3(u1, raSize), scale3(u2, raSize))));
+          const q3 = proj(add3(pv, scale3(u2, raSize)));
+          raXml.push(`<polyline points="${q1[0].toFixed(1)},${q1[1].toFixed(1)} ${q2[0].toFixed(1)},${q2[1].toFixed(1)} ${q3[0].toFixed(1)},${q3[1].toFixed(1)}" fill="none" stroke="${ink}" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>`);
+        }
+      }
+
+      // 中点 E 圆点
+      const dotsXml = `<circle cx="${scr.E[0].toFixed(1)}" cy="${scr.E[1].toFixed(1)}" r="3.4" fill="${ink}"/>`;
+
+      // 防重叠顶点标签
+      const fontSize = 20, c2 = [width / 2, height / 2], placed = [], labelsXml = [];
+      const halo = state.transparentBg ? "" : ' stroke="#ffffff" stroke-width="4.2" paint-order="stroke" stroke-linejoin="round"';
+      Object.keys(scr).sort((a, b) => Math.hypot(scr[b][0] - c2[0], scr[b][1] - c2[1]) - Math.hypot(scr[a][0] - c2[0], scr[a][1] - c2[1])).forEach((name) => {
+        const p = scr[name];
+        const vx = p[0] - c2[0], vy = p[1] - c2[1], vl = Math.hypot(vx, vy) || 1;
+        const off = placeLabel(p, [vx / vl, vy / vl], segsForLabels, placed, fontSize);
+        const lx = p[0] + off[0], ly = p[1] + off[1];
+        placed.push([lx, ly]);
+        labelsXml.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="'Times New Roman', 'STIX Two Text', Georgia, serif" font-style="italic" font-size="${fontSize}" fill="${ink}"${halo}>${name}</text>`);
+      });
+
+      const bg = state.transparentBg ? "" : `<rect x="0" y="0" width="${width}" height="${height}" fill="#ffffff"/>`;
+      return {
+        width,
+        height,
+        svgMarkup: [
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`,
+          bg,
+          `<g id="underlays">${underlays.join("")}</g>`,
+          `<g id="hidden-edges">${hiddenLines.join("")}</g>`,
+          `<g id="right-angles">${raXml.join("")}</g>`,
+          `<g id="solid-edges">${solidLines.join("")}</g>`,
+          `<g id="overlays">${overlays.join("")}</g>`,
+          `<g id="constructed-dots">${dotsXml}</g>`,
+          `<g id="vertex-labels">${labelsXml.join("")}</g>`,
+          `</svg>`,
+        ].filter(Boolean).join("\n"),
+      };
+    }
+
+    if (typeof window === "undefined") {
+      globalThis.__MODEL_TEST__ = { MODEL, STEPS, renderSvg, TEXT_EXPORTS };
+      return;
+    }
+
+    // =========================================================================
+    // 3. 浏览器交互控制
+    // =========================================================================
+    const state = {
+      mode: "exam", // exam | teach
+      stepIndex: 0,
+      camera: { ...MODEL.default_camera },
+      weight: "standard",
+      transparentBg: false,
+      showDiagAC: true,
+      showRightAngles: true,
+      showSolution: true,
+      rendered: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let toastTimer = null;
+    function notify(msg) {
+      const box = $("toast-box");
+      box.innerHTML = `<span class="px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">${msg}</span>`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.innerHTML = ""; }, 2400);
+    }
+
+    async function copyText(text, okMsg) {
+      let ok = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
+      }
+      if (!ok) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+      }
+      notify(ok ? okMsg : "复制失败，请长按选中文本复制");
+    }
+
+    function syncControls() {
+      const isExam = state.mode === "exam";
+      $("mode-exam-btn").className = isExam
+        ? "px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-sm"
+        : "px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition text-[var(--muted-foreground)]";
+      $("mode-teach-btn").className = !isExam
+        ? "px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-sm"
+        : "px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition text-[var(--muted-foreground)]";
+
+      $("mode-hint").textContent = isExam
+        ? "当前为「试卷黑白图」：手指按住可直接旋转，适合截图或导出 PNG/SVG 贴入试卷"
+        : "当前为「解题辅助图」：蓝色为平面 PCD，洋红为目标直线 AB，红色为法向量 n，点击右侧步骤同步高亮";
+
+      document.querySelectorAll(".weight-btn").forEach((btn) => {
+        const active = btn.dataset.weight === state.weight;
+        btn.className = active
+          ? "weight-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition bg-[var(--card)] text-[var(--foreground)] shadow-sm"
+          : "weight-btn px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition text-[var(--muted-foreground)]";
+      });
+
+      $("prev-step-btn").disabled = state.stepIndex === 0;
+      $("next-step-btn").disabled = state.stepIndex === STEPS.length - 1;
+    }
+
+    function draw() {
+      state.rendered = renderSvg(state);
+      const stage = $("svg-stage");
+      stage.innerHTML = state.rendered.svgMarkup;
+      stage.classList.toggle("svg-checker", state.transparentBg);
+      stage.classList.toggle("bg-white", !state.transparentBg);
+      $("angle-badge").textContent = `方位 ${state.camera.az}° · 俯仰 ${state.camera.el}°`;
+      $("az-val").textContent = `${state.camera.az}°`;
+      $("el-val").textContent = `${state.camera.el}°`;
+      $("az-slider").value = String(state.camera.az);
+      $("el-slider").value = String(state.camera.el);
+    }
+
+    function renderSteps() {
+      $("steps-list").innerHTML = STEPS.map((st, idx) => {
+        const active = state.mode === "teach" && idx === state.stepIndex;
+        const borderClass = active ? "border-[var(--primary)] ring-1 ring-[var(--primary)]" : "border-[var(--border)]";
+        return `
+          <li data-step="${idx}" class="step-card p-3.5 rounded-xl border ${borderClass} bg-[var(--background)] space-y-2 cursor-pointer transition">
+            <div class="flex items-baseline gap-2">
+              <span class="text-xs font-bold text-[var(--primary)] shrink-0">步骤 ${idx + 1}</span>
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${st.title}</h3>
+            </div>
+            <div class="text-sm text-[var(--foreground)] leading-relaxed space-y-1.5 math-wrap">${st.html}</div>
+          </li>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".step-card").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.dataset.step);
+          state.stepIndex = idx;
+          if (state.mode !== "teach") state.mode = "teach";
+          state.camera = { ...STEPS[idx].camera };
+          syncControls();
+          renderSteps();
+          draw();
+        });
+      });
+    }
+
+    $("mode-exam-btn").addEventListener("click", () => {
+      state.mode = "exam";
+      syncControls();
+      draw();
+    });
+    $("mode-teach-btn").addEventListener("click", () => {
+      state.mode = "teach";
+      state.camera = { ...STEPS[state.stepIndex].camera };
+      syncControls();
+      renderSteps();
+      draw();
+    });
+    $("prev-step-btn").addEventListener("click", () => {
+      if (state.stepIndex > 0) {
+        state.stepIndex--;
+        state.mode = "teach";
+        state.camera = { ...STEPS[state.stepIndex].camera };
+        syncControls();
+        renderSteps();
+        draw();
+      }
+    });
+    $("next-step-btn").addEventListener("click", () => {
+      if (state.stepIndex < STEPS.length - 1) {
+        state.stepIndex++;
+        state.mode = "teach";
+        state.camera = { ...STEPS[state.stepIndex].camera };
+        syncControls();
+        renderSteps();
+        draw();
+      }
+    });
+
+    $("az-slider").addEventListener("input", (e) => { state.camera.az = Number(e.target.value); draw(); });
+    $("el-slider").addEventListener("input", (e) => { state.camera.el = Number(e.target.value); draw(); });
+    $("best-view-btn").addEventListener("click", () => {
+      state.camera = state.mode === "teach" ? { ...STEPS[state.stepIndex].camera } : { ...MODEL.default_camera };
+      draw();
+      notify("已复位到推荐观察视角");
+    });
+
+    const stage = $("svg-stage");
+    let drag = null;
+    stage.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      document.body.style.userSelect = "none";
+      stage.classList.add("cursor-grabbing");
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      drag = { x: e.clientX, y: e.clientY, az: state.camera.az, el: state.camera.el };
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      state.camera.az = Math.round((((drag.az - dx * 0.45) % 360) + 360) % 360);
+      state.camera.el = Math.round(Math.max(6, Math.min(58, drag.el + dy * 0.35)));
+      draw();
+    });
+    const endDrag = (e) => {
+      document.body.style.userSelect = "";
+      stage.classList.remove("cursor-grabbing");
+      if (drag && e.pointerId != null) { try { stage.releasePointerCapture(e.pointerId); } catch (_) {} }
+      drag = null;
+    };
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+
+    document.querySelectorAll(".weight-btn").forEach((btn) => {
+      btn.addEventListener("click", () => { state.weight = btn.dataset.weight; syncControls(); draw(); });
+    });
+    $("bg-toggle").addEventListener("change", (e) => { state.transparentBg = e.target.checked; draw(); });
+    $("diag-toggle").addEventListener("change", (e) => { state.showDiagAC = e.target.checked; draw(); });
+    $("ra-toggle").addEventListener("change", (e) => { state.showRightAngles = e.target.checked; draw(); });
+
+    $("toggle-solution-btn").addEventListener("click", () => {
+      state.showSolution = !state.showSolution;
+      $("solution-region").classList.toggle("hidden", !state.showSolution);
+      $("toggle-solution-btn").textContent = state.showSolution ? "隐藏答案与解析" : "展开答案与解析";
+      $("toggle-solution-btn").setAttribute("aria-expanded", String(state.showSolution));
+    });
+
+    $("copy-plain-btn").addEventListener("click", () => copyText(TEXT_EXPORTS.plain, "已复制纯文本题干"));
+    $("copy-latex-btn").addEventListener("click", () => copyText(TEXT_EXPORTS.latex, "已复制 LaTeX 题干"));
+    $("copy-md-btn").addEventListener("click", () => copyText(TEXT_EXPORTS.markdown, "已复制完整解析 (Markdown)"));
+
+    $("download-svg-btn").addEventListener("click", () => {
+      if (!state.rendered) return;
+      const fname = `pyramid-PABCD-${state.mode}.svg`;
+      const blob = new Blob([state.rendered.svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notify(`已导出矢量 SVG (${fname})`);
+    });
+
+    $("download-png-btn").addEventListener("click", () => {
+      if (!state.rendered) return;
+      const { svgMarkup, width, height } = state.rendered;
+      const fname = `pyramid-PABCD-${state.mode}.png`;
+      const img = new Image();
+      img.width = width; img.height = height;
+      img.onload = () => {
+        const scale = 3;
+        const canvas = document.createElement("canvas");
+        canvas.width = width * scale; canvas.height = height * scale;
+        const ctx = canvas.getContext("2d");
+        if (!state.transparentBg) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob((blob) => {
+          if (!blob) { notify("PNG 导出失败"); return; }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = fname;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          notify("已导出高清 PNG（1860×1500）");
+        }, "image/png");
+      };
+      img.onerror = () => notify("PNG 转换失败");
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+    });
+
+    syncControls();
+    renderSteps();
+    draw();
+  })();
+  </script>
+</body>
+</html>
